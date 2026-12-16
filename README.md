@@ -6,7 +6,7 @@ It's an installable PWA: it works offline after the first visit, and each person
 
 ## What's in the game
 
-- **5 machines + a boss:** printer, copier, fax, laptop, projector, and every 10th round a boss printer with 2.5× HP. A boss pays double the wreck bonus and always drops 2 pieces of gear, Rare or better.
+- **5 machines + a boss:** printer, copier, fax, laptop, projector, and every 10th round a boss printer with 3× HP. A boss pays double the wreck bonus and always drops 2 pieces of gear, Rare or better.
 - **17 office tools,** from Fist (2 damage) and Rubber chicken (crits a lot) through Stapler, Coffee mug, Hole punch, Binder, Keyboard, Tape dispenser, Desk phone, Old CRT monitor, Paper cutter, Office chair, Water cooler jug, Extinguisher, Company softball bat and Filing cabinet drawer, up to the Golden stapler (300). Roughly 1 in 4 hits is a kick.
 - **Dog gear:** 34 items in 7 slots: head, face, neck, back, paws, collar and ring. Everything you equip shows on the dog.
   - Rarities: Common, Uncommon, Rare, Epic, Legendary. Higher rarity means more and bigger stats and a different colour.
@@ -14,7 +14,7 @@ It's an installable PWA: it works offline after the first visit, and each person
   - Gear drops from wrecked machines, or buy a supply crate. The bag holds 40 items; scrap what you don't need for points.
 - **"What's bugging you?":** type a complaint. It goes on the machine as a sticky note and gets shredded when the machine breaks.
 - **"I closed a ticket":** +40 points and a happy dog. Counts daily and all-time.
-- **Dog:** pet it, feed it, name it. It needs food to earn XP. Each level adds 15% damage, and a happy, fed dog lands lucky crits.
+- **Dog:** pet it, feed it, name it. It needs food to earn XP. Each level adds 10% damage, and a happy, fed dog lands lucky crits. Treats cost a bit more every 2 levels.
 - **Trophies:** 27 achievements, each worth 50 points. One is hidden.
 
 ## Files
@@ -40,7 +40,7 @@ To install it, open that link in Chrome or Edge and use the **Install** button i
 Progress is stored in each player's browser for the site address, under a fixed key, so it carries over when you publish a new version.
 
 1. Change the files.
-2. Bump the cache name at the top of `sw.js` (`jam-payback-v4` → `jam-payback-v5`).
+2. Bump the cache name at the top of `sw.js` (`jam-payback-v5` → `jam-payback-v6`).
 3. Upload to GitHub.
 
 Players who have the game open see an **Update ready** button. Clicking it saves and reloads into the new version with their progress intact. Otherwise they get it the next time they open the game.
@@ -54,7 +54,9 @@ Keep the save key (`KEY` in `index.html`) the same, or everyone starts over. If 
 Open `index.html` and look near the top of the script:
 
 - `TOOLS`: damage, cost and crit bonus of each tool
-- `baseHp` / `hpFor`: machine HP (30 × 1.19 per round + 8 per round, ×2.5 for bosses)
+- `baseHp` / `hpFor`: machine HP (40 + 3 × round^1.3, ×3 for bosses)
+- `impact()` and `wreck()`: points per hit (1) and per wreck (10 + round ÷ 4)
+- `need`, `dogBonus`, `feedCost`: dog XP per level, damage per level, treat price
 - `GB`: gear items and their slots
 - `RAR`: rarity drop weights and stat multipliers
 - `STATS`: what each stat does and how big it rolls

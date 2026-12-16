@@ -223,7 +223,7 @@ footer p{margin:0}
       </div>
       <h4>Your bonuses</h4>
       <div class="sum" id="sum1"></div>
-      <p class="hint">A fed dog earns XP from every wreck, and each level adds 15% damage. Gear adds the rest: equip it in the Gear tab.</p>
+      <p class="hint">A fed dog earns XP from every wreck, and each level adds 10% damage. Treats cost a little more every 2 levels. Gear adds the rest: equip it in the Gear tab.</p>
     </div>
     <div class="pane" id="p-gear" role="tabpanel" hidden>
       <h4>Equipped</h4>
@@ -268,7 +268,7 @@ footer p{margin:0}
 {
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KEY='jam-payback-v1',SAVE_VER=3,BAGMAX=40;
+const KEY='jam-payback-v1',SAVE_VER=4,BAGMAX=40;
 const GW=160,GH=96,GY=80,OL='#1d1626';
 const rep=(n,s)=>Array(n).fill(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -280,22 +280,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SK='#f2c29b';
 const TOOLS=[
   {id:'fist',name:'Fist',dmg:2,cost:0,f:300,segs:[]},
-  {id:'chicken',name:'Rubber chicken',dmg:3,cost:25,f:900,crit:.25,segs:[[2,'#ff9d2e'],[2,'#ff9d2e'],[3,'#ffd23f'],[5,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[5,'#ffd23f'],[4,'#ffd23f'],[3,'#ffd23f'],[2,'#ff5a3c']]},
-  {id:'stapler',name:'Stapler',dmg:4,cost:50,f:520,segs:[[3,'#3b3833'],...rep(5,[4,'#e8251a']),[3,'#e8251a'],[3,'#3b3833']]},
-  {id:'mug',name:'Coffee mug',dmg:6,cost:100,f:700,segs:[[3,'#d9d4c8'],[6,'#f4f1ea'],[7,'#f4f1ea'],[7,'#ff5a3c'],[7,'#f4f1ea'],[7,'#f4f1ea'],[6,'#6b4423']]},
-  {id:'punch',name:'Hole punch',dmg:8,cost:180,f:480,segs:[[3,'#3b3833'],[5,'#5a5f66'],[6,'#5a5f66'],[6,'#5a5f66'],[6,'#8f8a7f'],[6,'#5a5f66'],[5,'#5a5f66']]},
-  {id:'binder',name:'Three-ring binder',dmg:11,cost:300,f:260,segs:[[7,'#c9c3b6'],...rep(8,[7,'#3a7bd5']),[7,'#2b5ea8']]},
-  {id:'keyboard',name:'Keyboard',dmg:15,cost:500,f:220,segs:rep(12,[5,'#3b3833','#cfc9bd'])},
-  {id:'tape',name:'Tape dispenser',dmg:20,cost:800,f:340,segs:[[3,'#3b3833'],[6,'#2a2238'],[7,'#2a2238'],[7,'#cfe7ff'],[7,'#2a2238'],[6,'#2a2238'],[4,'#2a2238']]},
-  {id:'phone',name:'Desk phone',dmg:27,cost:1300,f:400,segs:[...rep(4,[1,'#3b3833']),[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833']]},
-  {id:'monitor',name:'Old monitor',dmg:36,cost:2100,f:180,segs:[[2,'#8f8a7f'],[2,'#8f8a7f'],[10,'#d6d1c6'],...rep(5,[10,'#1f5fd1']),[10,'#d6d1c6'],[8,'#cfc9bd']]},
-  {id:'cutter',name:'Paper cutter',dmg:48,cost:3400,f:1200,segs:[[2,'#3b3833'],[2,'#c0c6cc'],...rep(10,[3,'#c0c6cc']),[2,'#e6ebef']]},
-  {id:'chair',name:'Office chair',dmg:64,cost:5500,f:160,segs:[...rep(4,[2,'#3b3833']),[9,'#2b2f3a'],[9,'#2b2f3a'],[9,'#3a3f4d'],[2,'#3b3833'],[2,'#3b3833'],[11,'#2b2f3a'],[11,'#2b2f3a']]},
-  {id:'jug',name:'Water cooler jug',dmg:85,cost:9000,f:240,segs:[[3,'#8fc7ff'],[4,'#8fc7ff'],...rep(8,[9,'#bfe3ff','#8fc7ff']),[8,'#8fc7ff']]},
-  {id:'ext',name:'Fire extinguisher',dmg:115,cost:15000,f:110,segs:[[2,'#3b3833'],[2,'#3b3833'],[3,'#8f8a7f'],...rep(5,[5,'#e8251a']),[5,'#fff'],[5,'#fff'],...rep(3,[5,'#e8251a']),[4,'#e8251a']]},
-  {id:'bat',name:'Company softball bat',dmg:150,cost:24000,f:140,segs:[[2,'#6b4423'],[2,'#6b4423'],[2,'#8a5a2b'],[2,'#c48a4a'],[2,'#c48a4a'],[3,'#c48a4a'],[3,'#c48a4a'],[3,'#d49a5a'],[3,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[3,'#d49a5a']]},
-  {id:'drawer',name:'Filing cabinet drawer',dmg:200,cost:40000,f:150,segs:[[3,'#5a636e'],...rep(4,[8,'#8f9aa6']),[8,'#5a636e'],...rep(5,[8,'#8f9aa6'])]},
-  {id:'golden',name:'The Golden Stapler',dmg:300,cost:75000,f:600,crit:.1,segs:[[3,'#8a6a00'],...rep(5,[4,'#ffcf33']),[3,'#ffe27a'],[3,'#8a6a00']]}
+  {id:'chicken',name:'Rubber chicken',dmg:3,cost:60,f:900,crit:.25,segs:[[2,'#ff9d2e'],[2,'#ff9d2e'],[3,'#ffd23f'],[5,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[5,'#ffd23f'],[4,'#ffd23f'],[3,'#ffd23f'],[2,'#ff5a3c']]},
+  {id:'stapler',name:'Stapler',dmg:4,cost:100,f:520,segs:[[3,'#3b3833'],...rep(5,[4,'#e8251a']),[3,'#e8251a'],[3,'#3b3833']]},
+  {id:'mug',name:'Coffee mug',dmg:6,cost:170,f:700,segs:[[3,'#d9d4c8'],[6,'#f4f1ea'],[7,'#f4f1ea'],[7,'#ff5a3c'],[7,'#f4f1ea'],[7,'#f4f1ea'],[6,'#6b4423']]},
+  {id:'punch',name:'Hole punch',dmg:8,cost:290,f:480,segs:[[3,'#3b3833'],[5,'#5a5f66'],[6,'#5a5f66'],[6,'#5a5f66'],[6,'#8f8a7f'],[6,'#5a5f66'],[5,'#5a5f66']]},
+  {id:'binder',name:'Three-ring binder',dmg:11,cost:500,f:260,segs:[[7,'#c9c3b6'],...rep(8,[7,'#3a7bd5']),[7,'#2b5ea8']]},
+  {id:'keyboard',name:'Keyboard',dmg:15,cost:850,f:220,segs:rep(12,[5,'#3b3833','#cfc9bd'])},
+  {id:'tape',name:'Tape dispenser',dmg:20,cost:1400,f:340,segs:[[3,'#3b3833'],[6,'#2a2238'],[7,'#2a2238'],[7,'#cfe7ff'],[7,'#2a2238'],[6,'#2a2238'],[4,'#2a2238']]},
+  {id:'phone',name:'Desk phone',dmg:27,cost:2500,f:400,segs:[...rep(4,[1,'#3b3833']),[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833']]},
+  {id:'monitor',name:'Old monitor',dmg:36,cost:4200,f:180,segs:[[2,'#8f8a7f'],[2,'#8f8a7f'],[10,'#d6d1c6'],...rep(5,[10,'#1f5fd1']),[10,'#d6d1c6'],[8,'#cfc9bd']]},
+  {id:'cutter',name:'Paper cutter',dmg:48,cost:7100,f:1200,segs:[[2,'#3b3833'],[2,'#c0c6cc'],...rep(10,[3,'#c0c6cc']),[2,'#e6ebef']]},
+  {id:'chair',name:'Office chair',dmg:64,cost:12000,f:160,segs:[...rep(4,[2,'#3b3833']),[9,'#2b2f3a'],[9,'#2b2f3a'],[9,'#3a3f4d'],[2,'#3b3833'],[2,'#3b3833'],[11,'#2b2f3a'],[11,'#2b2f3a']]},
+  {id:'jug',name:'Water cooler jug',dmg:85,cost:21000,f:240,segs:[[3,'#8fc7ff'],[4,'#8fc7ff'],...rep(8,[9,'#bfe3ff','#8fc7ff']),[8,'#8fc7ff']]},
+  {id:'ext',name:'Fire extinguisher',dmg:115,cost:35000,f:110,segs:[[2,'#3b3833'],[2,'#3b3833'],[3,'#8f8a7f'],...rep(5,[5,'#e8251a']),[5,'#fff'],[5,'#fff'],...rep(3,[5,'#e8251a']),[4,'#e8251a']]},
+  {id:'bat',name:'Company softball bat',dmg:150,cost:59000,f:140,segs:[[2,'#6b4423'],[2,'#6b4423'],[2,'#8a5a2b'],[2,'#c48a4a'],[2,'#c48a4a'],[3,'#c48a4a'],[3,'#c48a4a'],[3,'#d49a5a'],[3,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[3,'#d49a5a']]},
+  {id:'drawer',name:'Filing cabinet drawer',dmg:200,cost:100000,f:150,segs:[[3,'#5a636e'],...rep(4,[8,'#8f9aa6']),[8,'#5a636e'],...rep(5,[8,'#8f9aa6'])]},
+  {id:'golden',name:'The Golden Stapler',dmg:300,cost:170000,f:600,crit:.1,segs:[[3,'#8a6a00'],...rep(5,[4,'#ffcf33']),[3,'#ffe27a'],[3,'#8a6a00']]}
 ];
 
 /* ================= machines ================= */
@@ -318,8 +318,8 @@ const TYPES={
 };
 const ORDER=['printer','copier','fax','laptop','projector'];
 const typeFor=n=>n%10===0?'boss':ORDER[(n-1)%ORDER.length];
-const baseHp=n=>Math.round(30*1.19**(n-1)+8*(n-1));
-const hpFor=n=>typeFor(n)==='boss'?Math.round(baseHp(n)*2.5):baseHp(n);
+const baseHp=n=>Math.round(40+3*(n-1)**1.3);
+const hpFor=n=>typeFor(n)==='boss'?baseHp(n)*3:baseHp(n);
 
 /* ================= gear ================= */
 const RAR=[
@@ -352,7 +352,7 @@ const SUF=['of the Help Desk','of Tray Seven','of Infinite Toner','of the Server
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function makeItem(b,r,il){
   const keys=Object.keys(STATS).sort(()=>Math.random()-.5).slice(0,RAR[r].aff),st={};
-  const base=(2+il*.45)*RAR[r].mult;
+  const base=(2+Math.min(il,500)*.025)*RAR[r].mult;
   for(const k of keys)st[k]=Math.max(1,Math.round(base*STATS[k].k*(.8+Math.random()*.4)));
   const top=keys.reduce((a,k)=>st[k]/STATS[k].k>st[a]/STATS[a].k?k:a,keys[0]);
   const nm=`${STATS[top].pre} ${GB[b][1]}${r>=2?' '+pick(SUF):''}`;
@@ -362,10 +362,10 @@ function rollRarity(luck,boss){
   const w=RAR.map((x,i)=>boss?[0,0,60,30,10][i]:x.w*(i?1+luck/100:1));
   let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){t-=w[i];if(t<=0)return i}return 0;
 }
-const scrapVal=it=>Math.round((5+it.il*3)*RAR[it.r].val);
+const scrapVal=it=>Math.round((4+Math.min(it.il,500)*.1)*RAR[it.r].val);
 
 /* ================= state ================= */
-const fresh=()=>({v:SAVE_VER,pts:0,total:0,kills:0,n:1,type:'printer',hp:30,max:30,w:'fist',own:['fist'],mute:false,last:Date.now(),rage:'',tday:today(),tcount:0,bag:[],
+const fresh=()=>({v:SAVE_VER,pts:0,total:0,kills:0,n:1,type:'printer',hp:40,max:40,w:'fist',own:['fist'],mute:false,last:Date.now(),rage:'',tday:today(),tcount:0,bag:[],
   st:{hits:0,crits:0,combo:0,chicken:0,rages:0,thanks:0,tix:0,pets:0,feeds:0,boss:0,types:[],loot:0,best:-1},ach:{},
   dog:{name:'Biscuit',lvl:1,xp:0,full:70,happy:70,eq:{}}});
 let S=fresh();
@@ -383,6 +383,8 @@ function load(d){
     for(const b of d.dog.wardrobe){if(!GB[b])continue;const it=makeItem(b,RM[b]??1,Math.max(1,n.n||1));it.nw=0;n.bag.push(it);if((d.dog.wear||{})[GB[b][0]]===b)n.dog.eq[GB[b][0]]=it.id}
   }
   delete n.dog.wardrobe;delete n.dog.wear;
+  // version 4 toned gear stats down
+  if((d.v||1)<4)for(const it of n.bag)for(const k in it.st)it.st[k]=Math.max(1,Math.round(it.st[k]*.6));
   n.own=(n.own||[]).filter(id=>TOOLS.some(t=>t.id===id));if(!n.own.includes('fist'))n.own.unshift('fist');
   if(!n.own.includes(n.w))n.w='fist';
   for(const [s] of SLOTS){const id=n.dog.eq[s];if(id&&!n.bag.some(i=>i.id===id&&i.s===s))delete n.dog.eq[s]}
@@ -403,13 +405,14 @@ function save(){clearTimeout(saveT);saveT=setTimeout(writeSave,250)}
 try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}
 
 const tool=()=>TOOLS.find(t=>t.id===S.w)||TOOLS[0];
-const need=l=>60+40*l;
+const need=l=>100+50*l+5*l*l;
 const item=id=>id?S.bag.find(i=>i.id===id):null;
 function G(){const g={dmg:0,crit:0,critx:0,pts:0,combo:0,xp:0,luck:0};for(const [s] of SLOTS){const it=item(S.dog.eq[s]);if(it)for(const k in it.st)if(k in g)g[k]+=it.st[k]}return g}
-const dogBonus=()=>1+.15*(S.dog.lvl-1);
+const dogBonus=()=>1+.1*(S.dog.lvl-1);
+const feedCost=()=>Math.round(30*1.25**Math.floor((S.dog.lvl-1)/2)/5)*5;
 const mname=()=>{const T=TYPES[S.type],round=Math.floor((S.n-1)/(S.type==='boss'?10:5));return T.names[round%T.names.length]};
 function setup(){S.type=typeFor(S.n);S.max=hpFor(S.n);S.hp=S.max}
-const crateCost=()=>Math.round(40+baseHp(S.n)*.6);
+const crateCost=()=>Math.round((100+(10+.25*S.n)*15)/10)*10;
 
 /* ================= sound ================= */
 let ac=null;
@@ -747,7 +750,7 @@ function ui(){
   $('bars').innerHTML=bars.map(([l,v,c,t])=>`<div class="bar"><span>${l}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div><span>${t}</span></div>`).join('');
   const nm=d.name||'Your dog';
   $('mood').textContent=d.full<20?`${nm} is too hungry to help. Feed a treat!`:d.happy<30?`${nm} wants some pets.`:`${nm} is ready to help${d.happy>60?' (lucky crits on)':''}.`;
-  $('feed').disabled=S.pts<30||d.full>=100;
+  $('feed').disabled=S.pts<feedCost()||d.full>=100;$('feed').textContent=`Feed treat (${fmt(feedCost())})`;
   $('rcount').textContent=S.st.rages?`Shredded so far: ${S.st.rages}.`:'';
   $('tday').textContent=`Closed today: ${S.tcount} · all time: ${S.st.tix}`;
   $('mute').textContent=S.mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',S.mute);
@@ -839,7 +842,7 @@ function impact(kick){
   const cc=Math.min(.75,.05+(d.happy>60&&fed?.1:0)+(t.crit||0)+g.crit/100),crit=Math.random()<cc;
   let dmg=t.dmg*(kick?1.2:1)*(fed?dogBonus():1)*(1+g.dmg/100)*(1+Math.min(combo,20)*.05*(1+g.combo/100))*(crit?2*(1+g.critx/100):1);
   dmg=Math.max(1,Math.round(dmg));
-  const gain=Math.max(1,Math.round(dmg*.35*(1+g.pts/100)));
+  const gain=Math.floor(1+g.pts/100+Math.random());
   S.hp=Math.max(0,S.hp-dmg);S.pts+=gain;S.total+=gain;
   const st=S.st;st.hits++;st.combo=Math.max(st.combo,combo);if(crit)st.crits++;if(t.id==='chicken'&&!kick)st.chicken++;
   if(kick)sfx.kick();else{sfx.hit(t.f);if(t.id==='chicken')sfx.squeak()}
@@ -863,11 +866,11 @@ function wreck(){
   gone=true;
   burst(b.l+b.w/2,b.t+b.h/2,TYPES[S.type].cols,boss?70:40,1.6,boss?24:12);
   burst(b.l+b.w/2,b.t+b.h/2,['#ffd23f','#ff5a3c','#fff'],12,2);
-  let bon=Math.round((Math.round(S.max*.5)+10*S.n)*(1+g.pts/100));if(boss)bon*=2;
+  let bon=Math.round((10+.25*S.n)*(1+g.pts/100));if(boss)bon*=2;
   S.pts+=bon;S.total+=bon;S.kills++;
   const st=S.st;if(!st.types.includes(S.type))st.types.push(S.type);if(boss)st.boss++;
   const d=S.dog;let msg=`+${fmt(bon)} points`;
-  if(d.full>=20){const xp=Math.round((20+5*S.n+(boss?100:0))*(1+g.xp/100));d.xp+=xp;d.full=Math.max(0,d.full-8);msg+=` · ${d.name||'Dog'} +${fmt(xp)} XP`;exciteUntil=now+1400;setTimeout(()=>{sfx.bark();say(pick(BARKS))},350)}
+  if(d.full>=20){const xp=Math.round((8+.02*S.n)*(boss?2:1)*(1+g.xp/100));d.xp+=xp;d.full=Math.max(0,d.full-8);msg+=` · ${d.name||'Dog'} +${fmt(xp)} XP`;exciteUntil=now+1400;setTimeout(()=>{sfx.bark();say(pick(BARKS))},350)}
   else{say('Too hungry to help...');msg+=' · feed your dog for XP'}
   let title=`${mname()} wrecked!`;
   if(S.rage){st.rages++;if(/thank|thx|appreciat|great job|good job|you rock|kudos/i.test(S.rage))st.thanks++;title='Complaint shredded!';msg=`"${S.rage}" is confetti now. `+msg;S.rage=''}
@@ -889,11 +892,12 @@ function wreck(){
 function levelCheck(){
   const d=S.dog;let up=false;
   while(d.xp>=need(d.lvl)){d.xp-=need(d.lvl);d.lvl++;up=true}
-  if(up)setTimeout(()=>{sfx.lvl();toast(`${d.name||'Your dog'} reached level ${d.lvl}!`,'+15% damage')},900);
+  if(up)setTimeout(()=>{sfx.lvl();toast(`${d.name||'Your dog'} reached level ${d.lvl}!`,'+10% damage')},900);
 }
 C.addEventListener('pointerdown',e=>{e.preventDefault();hit()});
-C.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hit()}});
-document.addEventListener('keydown',e=>{if(e.key===' '&&(e.target===document.body||e.target===document.documentElement)){e.preventDefault();hit()}});
+let lastKey=0;const keyHit=e=>{e.preventDefault();const now=performance.now();if(e.repeat&&now-lastKey<330)return;lastKey=now;hit()};
+C.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')keyHit(e)});
+document.addEventListener('keydown',e=>{if(e.key===' '&&(e.target===document.body||e.target===document.documentElement))keyHit(e)});
 
 $('tools').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const t=TOOLS.find(v=>v.id===b.dataset.t);
@@ -917,7 +921,7 @@ $('tix').addEventListener('click',()=>{
 let lastPetXp=0;
 function pet(){
   const d=S.dog;d.happy=Math.min(100,d.happy+6);S.st.pets++;
-  const now=Date.now();if(now-lastPetXp>800){d.xp+=1;lastPetXp=now;levelCheck()}
+  const now=Date.now();if(now-lastPetXp>3000){d.xp+=1;lastPetXp=now;levelCheck()}
   exciteUntil=performance.now()+700;sfx.pet();say(d.full<20?'Pets are nice... but hungry.':pick(PETS),1200);
   dparts.push({x:30+Math.random()*30,y:20,life:1.2});
   checkAch();ui();save();
@@ -926,8 +930,8 @@ DC.addEventListener('pointerdown',e=>{e.preventDefault();pet()});
 DC.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pet()}});
 $('petb').addEventListener('click',pet);
 $('feed').addEventListener('click',()=>{
-  const d=S.dog;if(S.pts<30||d.full>=100)return;
-  S.pts-=30;d.full=Math.min(100,d.full+30);d.happy=Math.min(100,d.happy+5);d.xp+=8;S.st.feeds++;levelCheck();
+  const d=S.dog,fc=feedCost();if(S.pts<fc||d.full>=100)return;
+  S.pts-=fc;d.full=Math.min(100,d.full+30);d.happy=Math.min(100,d.happy+5);d.xp+=8;S.st.feeds++;levelCheck();
   eatUntil=performance.now()+900;sfx.munch();say(pick(['Nom nom nom.','Crunchy! Thank you!','Delicious. Back to work.','Treat acquired.']));
   checkAch();ui();save();
 });

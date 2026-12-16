@@ -1,5 +1,18 @@
 # Paper Jam Payback: Patch Notes
 
+## Version 3.1: "Budget Cuts"
+
+Players maxed out in about 10 minutes. Not anymore.
+
+- **Points:** each hit is now worth 1 point, no matter how hard you hit. Wrecks pay 10 points plus a little more each round. Gear with bonus points still helps.
+- **Tools cost more:** prices now go from 60 for the Rubber chicken to 170,000 for the Golden stapler. Expect a few hours of play to own them all, not minutes.
+- **Bigger machines:** machines start at 40 HP and take about 15 to 25 hits once you're keeping up. Boss printers now have 3× HP.
+- **Holding Space:** attacks about 3 times a second. Tapping still goes as fast as you can tap.
+- **Treats:** cost a bit more every 2 dog levels (30, then 40, 45, 60 and so on).
+- **Dog levels:** come slower, and each level now adds 10% damage instead of 15%. Petting gives a little XP every few seconds instead of every tap.
+- **Gear:** stats are lower across the board. Gear you already own was scaled down to match. Supply crates and scrapping are repriced to fit the new points.
+- **Your save carries over.** You keep your points, tools, dog and gear. If you'd like to start fresh under the new balance, use **Reset progress** at the bottom of the page.
+
 ## Version 3.0: "Gear Up"
 
 You asked for more weapons, easier machines, and a better-dressed dog. Here you go.
