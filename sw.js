@@ -1,11 +1,15 @@
 // Bump this when you change any file so players get the update.
-const CACHE = 'jam-payback-v2';
+// Saves live in localStorage, not in this cache, so updating never touches progress.
+const CACHE = 'jam-payback-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
 });
+
+// The game shows an "Update ready" button; pressing it sends 'skip'.
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
