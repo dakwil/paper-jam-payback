@@ -132,6 +132,8 @@ h4{font:11px/1.4 var(--px);margin:6px 0 0}
 .bag button{position:relative;display:flex;flex-direction:column;border:3px solid;background:#fff;padding:0;border-radius:0;text-align:left;min-height:44px}
 .bag img{width:100%;aspect-ratio:96/80;image-rendering:pixelated;background:#ffe7bf}
 .bag button span{padding:3px 4px 4px;font-size:12px;line-height:1.15;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bag .mg::before{content:"3×";position:absolute;right:0;top:0;margin:3px;background:var(--yel);color:var(--ink);font:8px/1 var(--px);padding:3px}
+.odds{font-size:13px;margin:6px 0 0}
 .bag .new::after{content:"New";position:absolute;left:0;top:0;margin:3px;background:var(--red);color:#fff;font:8px/1 var(--px);padding:3px}
 
 .trs{display:grid;gap:6px}
@@ -223,7 +225,7 @@ footer p{margin:0}
       </div>
       <h4>Your bonuses</h4>
       <div class="sum" id="sum1"></div>
-      <p class="hint">A fed dog earns XP from every wreck, and each level adds 10% damage. Treats cost a little more every 2 levels. Gear adds the rest: equip it in the Gear tab.</p>
+      <p class="hint">A fed dog earns XP from every wreck, and each level adds 10% damage. Treats cost a little more every 3 levels. Gear adds the rest: equip it in the Gear tab.</p>
     </div>
     <div class="pane" id="p-gear" role="tabpanel" hidden>
       <h4>Equipped</h4>
@@ -233,10 +235,12 @@ footer p{margin:0}
       <div class="bagh">
         <b id="bagn">Bag 0/40</b>
         <button class="btn yel" id="crate" type="button">Supply crate</button>
+        <button class="btn yel" id="mergeall" type="button">Combine all</button>
         <button class="btn alt" id="scrapc" type="button">Scrap commons</button>
       </div>
       <div class="bag" id="bag"></div>
-      <p class="hint">Gear drops from wrecked machines, and bosses always drop rare or better. Luck raises your drop chance and rarity.</p>
+      <p class="hint odds" id="odds"></p>
+      <p class="hint">Gear drops from wrecked machines, and bosses always drop rare or better. Luck raises your drop chance and rarity. Combine 3 items of the same rarity and slot to make 1 of the next rarity; items marked 3× can combine. Combine all leaves equipped gear alone.</p>
     </div>
     <div class="pane" id="p-tro" role="tabpanel" hidden>
       <p class="hint" id="trocount"></p>
@@ -259,6 +263,9 @@ footer p{margin:0}
       <textarea id="savein" spellcheck="false" autocomplete="off"></textarea>
       <div class="row"><button id="loadsave" type="button">Load save code</button></div>
       <p id="bkmsg" role="status"></p>
+      <p>Game version <b id="ver"></b>.</p>
+      <div class="row"><button id="chkupd" type="button">Check for updates</button></div>
+      <p id="updmsg" role="status"></p>
     </div>
   </details>
 </footer>
@@ -268,7 +275,7 @@ footer p{margin:0}
 {
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KEY='jam-payback-v1',SAVE_VER=4,BAGMAX=40;
+const GAME_VER='3.3',KEY='jam-payback-v1',SAVE_VER=5,BAGMAX=40;
 const GW=160,GH=96,GY=80,OL='#1d1626';
 const rep=(n,s)=>Array(n).fill(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -280,22 +287,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SK='#f2c29b';
 const TOOLS=[
   {id:'fist',name:'Fist',dmg:2,cost:0,f:300,segs:[]},
-  {id:'chicken',name:'Rubber chicken',dmg:3,cost:60,f:900,crit:.25,segs:[[2,'#ff9d2e'],[2,'#ff9d2e'],[3,'#ffd23f'],[5,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[5,'#ffd23f'],[4,'#ffd23f'],[3,'#ffd23f'],[2,'#ff5a3c']]},
-  {id:'stapler',name:'Stapler',dmg:4,cost:100,f:520,segs:[[3,'#3b3833'],...rep(5,[4,'#e8251a']),[3,'#e8251a'],[3,'#3b3833']]},
-  {id:'mug',name:'Coffee mug',dmg:6,cost:170,f:700,segs:[[3,'#d9d4c8'],[6,'#f4f1ea'],[7,'#f4f1ea'],[7,'#ff5a3c'],[7,'#f4f1ea'],[7,'#f4f1ea'],[6,'#6b4423']]},
-  {id:'punch',name:'Hole punch',dmg:8,cost:290,f:480,segs:[[3,'#3b3833'],[5,'#5a5f66'],[6,'#5a5f66'],[6,'#5a5f66'],[6,'#8f8a7f'],[6,'#5a5f66'],[5,'#5a5f66']]},
-  {id:'binder',name:'Three-ring binder',dmg:11,cost:500,f:260,segs:[[7,'#c9c3b6'],...rep(8,[7,'#3a7bd5']),[7,'#2b5ea8']]},
-  {id:'keyboard',name:'Keyboard',dmg:15,cost:850,f:220,segs:rep(12,[5,'#3b3833','#cfc9bd'])},
-  {id:'tape',name:'Tape dispenser',dmg:20,cost:1400,f:340,segs:[[3,'#3b3833'],[6,'#2a2238'],[7,'#2a2238'],[7,'#cfe7ff'],[7,'#2a2238'],[6,'#2a2238'],[4,'#2a2238']]},
-  {id:'phone',name:'Desk phone',dmg:27,cost:2500,f:400,segs:[...rep(4,[1,'#3b3833']),[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833']]},
-  {id:'monitor',name:'Old monitor',dmg:36,cost:4200,f:180,segs:[[2,'#8f8a7f'],[2,'#8f8a7f'],[10,'#d6d1c6'],...rep(5,[10,'#1f5fd1']),[10,'#d6d1c6'],[8,'#cfc9bd']]},
-  {id:'cutter',name:'Paper cutter',dmg:48,cost:7100,f:1200,segs:[[2,'#3b3833'],[2,'#c0c6cc'],...rep(10,[3,'#c0c6cc']),[2,'#e6ebef']]},
-  {id:'chair',name:'Office chair',dmg:64,cost:12000,f:160,segs:[...rep(4,[2,'#3b3833']),[9,'#2b2f3a'],[9,'#2b2f3a'],[9,'#3a3f4d'],[2,'#3b3833'],[2,'#3b3833'],[11,'#2b2f3a'],[11,'#2b2f3a']]},
-  {id:'jug',name:'Water cooler jug',dmg:85,cost:21000,f:240,segs:[[3,'#8fc7ff'],[4,'#8fc7ff'],...rep(8,[9,'#bfe3ff','#8fc7ff']),[8,'#8fc7ff']]},
-  {id:'ext',name:'Fire extinguisher',dmg:115,cost:35000,f:110,segs:[[2,'#3b3833'],[2,'#3b3833'],[3,'#8f8a7f'],...rep(5,[5,'#e8251a']),[5,'#fff'],[5,'#fff'],...rep(3,[5,'#e8251a']),[4,'#e8251a']]},
-  {id:'bat',name:'Company softball bat',dmg:150,cost:59000,f:140,segs:[[2,'#6b4423'],[2,'#6b4423'],[2,'#8a5a2b'],[2,'#c48a4a'],[2,'#c48a4a'],[3,'#c48a4a'],[3,'#c48a4a'],[3,'#d49a5a'],[3,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[3,'#d49a5a']]},
-  {id:'drawer',name:'Filing cabinet drawer',dmg:200,cost:100000,f:150,segs:[[3,'#5a636e'],...rep(4,[8,'#8f9aa6']),[8,'#5a636e'],...rep(5,[8,'#8f9aa6'])]},
-  {id:'golden',name:'The Golden Stapler',dmg:300,cost:170000,f:600,crit:.1,segs:[[3,'#8a6a00'],...rep(5,[4,'#ffcf33']),[3,'#ffe27a'],[3,'#8a6a00']]}
+  {id:'chicken',name:'Rubber chicken',dmg:3,cost:150,f:900,crit:.25,segs:[[2,'#ff9d2e'],[2,'#ff9d2e'],[3,'#ffd23f'],[5,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[6,'#ffd23f'],[5,'#ffd23f'],[4,'#ffd23f'],[3,'#ffd23f'],[2,'#ff5a3c']]},
+  {id:'stapler',name:'Stapler',dmg:4,cost:270,f:520,segs:[[3,'#3b3833'],...rep(5,[4,'#e8251a']),[3,'#e8251a'],[3,'#3b3833']]},
+  {id:'mug',name:'Coffee mug',dmg:6,cost:490,f:700,segs:[[3,'#d9d4c8'],[6,'#f4f1ea'],[7,'#f4f1ea'],[7,'#ff5a3c'],[7,'#f4f1ea'],[7,'#f4f1ea'],[6,'#6b4423']]},
+  {id:'punch',name:'Hole punch',dmg:8,cost:870,f:480,segs:[[3,'#3b3833'],[5,'#5a5f66'],[6,'#5a5f66'],[6,'#5a5f66'],[6,'#8f8a7f'],[6,'#5a5f66'],[5,'#5a5f66']]},
+  {id:'binder',name:'Three-ring binder',dmg:11,cost:1600,f:260,segs:[[7,'#c9c3b6'],...rep(8,[7,'#3a7bd5']),[7,'#2b5ea8']]},
+  {id:'keyboard',name:'Keyboard',dmg:15,cost:2800,f:220,segs:rep(12,[5,'#3b3833','#cfc9bd'])},
+  {id:'tape',name:'Tape dispenser',dmg:20,cost:5100,f:340,segs:[[3,'#3b3833'],[6,'#2a2238'],[7,'#2a2238'],[7,'#cfe7ff'],[7,'#2a2238'],[6,'#2a2238'],[4,'#2a2238']]},
+  {id:'phone',name:'Desk phone',dmg:27,cost:9200,f:400,segs:[...rep(4,[1,'#3b3833']),[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[3,'#3b3833'],[4,'#3b3833'],[3,'#3b3833']]},
+  {id:'monitor',name:'Old monitor',dmg:36,cost:17000,f:180,segs:[[2,'#8f8a7f'],[2,'#8f8a7f'],[10,'#d6d1c6'],...rep(5,[10,'#1f5fd1']),[10,'#d6d1c6'],[8,'#cfc9bd']]},
+  {id:'cutter',name:'Paper cutter',dmg:48,cost:30000,f:1200,segs:[[2,'#3b3833'],[2,'#c0c6cc'],...rep(10,[3,'#c0c6cc']),[2,'#e6ebef']]},
+  {id:'chair',name:'Office chair',dmg:64,cost:54000,f:160,segs:[...rep(4,[2,'#3b3833']),[9,'#2b2f3a'],[9,'#2b2f3a'],[9,'#3a3f4d'],[2,'#3b3833'],[2,'#3b3833'],[11,'#2b2f3a'],[11,'#2b2f3a']]},
+  {id:'jug',name:'Water cooler jug',dmg:85,cost:96000,f:240,segs:[[3,'#8fc7ff'],[4,'#8fc7ff'],...rep(8,[9,'#bfe3ff','#8fc7ff']),[8,'#8fc7ff']]},
+  {id:'ext',name:'Fire extinguisher',dmg:115,cost:170000,f:110,segs:[[2,'#3b3833'],[2,'#3b3833'],[3,'#8f8a7f'],...rep(5,[5,'#e8251a']),[5,'#fff'],[5,'#fff'],...rep(3,[5,'#e8251a']),[4,'#e8251a']]},
+  {id:'bat',name:'Company softball bat',dmg:150,cost:310000,f:140,segs:[[2,'#6b4423'],[2,'#6b4423'],[2,'#8a5a2b'],[2,'#c48a4a'],[2,'#c48a4a'],[3,'#c48a4a'],[3,'#c48a4a'],[3,'#d49a5a'],[3,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[4,'#d49a5a'],[3,'#d49a5a']]},
+  {id:'drawer',name:'Filing cabinet drawer',dmg:200,cost:560000,f:150,segs:[[3,'#5a636e'],...rep(4,[8,'#8f9aa6']),[8,'#5a636e'],...rep(5,[8,'#8f9aa6'])]},
+  {id:'golden',name:'The Golden Stapler',dmg:300,cost:1000000,f:600,crit:.1,segs:[[3,'#8a6a00'],...rep(5,[4,'#ffcf33']),[3,'#ffe27a'],[3,'#8a6a00']]}
 ];
 
 /* ================= machines ================= */
@@ -350,23 +357,28 @@ const STATS={
 };
 const SUF=['of the Help Desk','of Tray Seven','of Infinite Toner','of the Server Room','of Ticket Closure','of Root Access','of the Night Shift','of Have You Tried Rebooting','of the Break Room','of Admin Rights'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const statBase=(r,il)=>(2+Math.min(il||1,500)*.025)*RAR[r].mult;
+const statMax=(k,r,il)=>Math.max(1,Math.round(statBase(r,il)*STATS[k].k*1.2));
 function makeItem(b,r,il){
   const keys=Object.keys(STATS).sort(()=>Math.random()-.5).slice(0,RAR[r].aff),st={};
-  const base=(2+Math.min(il,500)*.025)*RAR[r].mult;
+  const base=statBase(r,il);
   for(const k of keys)st[k]=Math.max(1,Math.round(base*STATS[k].k*(.8+Math.random()*.4)));
   const top=keys.reduce((a,k)=>st[k]/STATS[k].k>st[a]/STATS[a].k?k:a,keys[0]);
   const nm=`${STATS[top].pre} ${GB[b][1]}${r>=2?' '+pick(SUF):''}`;
   return{id:uid(),b,s:GB[b][0],r,il,st,nm,nw:1};
 }
+// drops get better as you go: each rarity tier is boosted by (1 + machine/200), capped at machine 600
+const tierBoost=()=>1+Math.min(S.n,600)/200;
+function rarityWeights(luck,boss){const q=tierBoost();return RAR.map((x,i)=>boss?[0,0,60,30*q,10*q*q][i]:x.w*q**i*(i?1+luck/100:1))}
 function rollRarity(luck,boss){
-  const w=RAR.map((x,i)=>boss?[0,0,60,30,10][i]:x.w*(i?1+luck/100:1));
+  const w=rarityWeights(luck,boss);
   let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){t-=w[i];if(t<=0)return i}return 0;
 }
 const scrapVal=it=>Math.round((4+Math.min(it.il,500)*.1)*RAR[it.r].val);
 
 /* ================= state ================= */
 const fresh=()=>({v:SAVE_VER,pts:0,total:0,kills:0,n:1,type:'printer',hp:40,max:40,w:'fist',own:['fist'],mute:false,last:Date.now(),rage:'',tday:today(),tcount:0,bag:[],
-  st:{hits:0,crits:0,combo:0,chicken:0,rages:0,thanks:0,tix:0,pets:0,feeds:0,boss:0,types:[],loot:0,best:-1},ach:{},
+  st:{hits:0,crits:0,combo:0,chicken:0,rages:0,thanks:0,merges:0,mergeLeg:0,tix:0,pets:0,feeds:0,boss:0,types:[],loot:0,best:-1},ach:{},
   dog:{name:'Biscuit',lvl:1,xp:0,full:70,happy:70,eq:{}}});
 let S=fresh();
 function load(d){
@@ -383,8 +395,8 @@ function load(d){
     for(const b of d.dog.wardrobe){if(!GB[b])continue;const it=makeItem(b,RM[b]??1,Math.max(1,n.n||1));it.nw=0;n.bag.push(it);if((d.dog.wear||{})[GB[b][0]]===b)n.dog.eq[GB[b][0]]=it.id}
   }
   delete n.dog.wardrobe;delete n.dog.wear;
-  // version 4 toned gear stats down
-  if((d.v||1)<4)for(const it of n.bag)for(const k in it.st)it.st[k]=Math.max(1,Math.round(it.st[k]*.6));
+  // gear from before the stat nerf: cap every stat at the best roll today's formula can make
+  for(const it of n.bag){if(!RAR[it.r])it.r=0;for(const k in it.st){if(!STATS[k]){delete it.st[k];continue}it.st[k]=Math.min(it.st[k],statMax(k,it.r,it.il))}}
   n.own=(n.own||[]).filter(id=>TOOLS.some(t=>t.id===id));if(!n.own.includes('fist'))n.own.unshift('fist');
   if(!n.own.includes(n.w))n.w='fist';
   for(const [s] of SLOTS){const id=n.dog.eq[s];if(id&&!n.bag.some(i=>i.id===id&&i.s===s))delete n.dog.eq[s]}
@@ -409,7 +421,8 @@ const need=l=>100+50*l+5*l*l;
 const item=id=>id?S.bag.find(i=>i.id===id):null;
 function G(){const g={dmg:0,crit:0,critx:0,pts:0,combo:0,xp:0,luck:0};for(const [s] of SLOTS){const it=item(S.dog.eq[s]);if(it)for(const k in it.st)if(k in g)g[k]+=it.st[k]}return g}
 const dogBonus=()=>1+.1*(S.dog.lvl-1);
-const feedCost=()=>Math.round(30*1.25**Math.floor((S.dog.lvl-1)/2)/5)*5;
+const feedCost=()=>Math.round(30*1.2**Math.floor((S.dog.lvl-1)/3)/5)*5;
+const hitPts=()=>2+Math.floor((S.n-1)/20);
 const mname=()=>{const T=TYPES[S.type],round=Math.floor((S.n-1)/(S.type==='boss'?10:5));return T.names[round%T.names.length]};
 function setup(){S.type=typeFor(S.n);S.max=hpFor(S.n);S.hp=S.max}
 const crateCost=()=>Math.round((100+(10+.25*S.n)*15)/10)*10;
@@ -738,7 +751,7 @@ function sumHTML(){const L=[`+${Math.round((dogBonus()-1)*100)}% damage from dog
 function ui(){
   $('pts').textContent=fmt(S.pts);$('kills').textContent=fmt(S.kills);$('total').textContent=fmt(S.total);
   const boss=S.type==='boss';
-  $('mname').textContent=mname();$('mmeta').textContent=` Machine #${S.n} · ${fmt(Math.ceil(S.hp))} / ${fmt(S.max)} HP`;
+  $('mname').textContent=mname();$('mmeta').textContent=` Machine #${S.n} · ${fmt(Math.ceil(S.hp))} / ${fmt(S.max)} HP · ${hitPts()} points per hit`;
   $('bosstag').hidden=!boss;$('hpbar').classList.toggle('boss',boss);
   $('hp').style.width=(S.hp/S.max*100)+'%';$('hpbar').setAttribute('aria-valuenow',Math.round(S.hp/S.max*100));
   const owned=TOOLS.filter(t=>S.own.includes(t.id)),next=TOOLS.filter(t=>!S.own.includes(t.id)),show=[...owned,...next.slice(0,2)];
@@ -762,20 +775,22 @@ function ui(){
 }
 let sel=null,gearKey='';
 function gearUI(){
-  const eq=S.dog.eq,key=JSON.stringify([eq,S.bag.map(i=>i.id+i.nw),sel,S.dog.lvl]);
+  const eq=S.dog.eq,key=JSON.stringify([eq,S.bag.map(i=>i.id+i.nw),sel,S.dog.lvl,Math.min(S.n,600)]);
   if(key===gearKey)return;gearKey=key;
   $('eq').innerHTML=SLOTS.map(([s,l])=>{const it=item(eq[s]);return `<button type="button" data-i="${it?it.id:''}" class="${it?'b'+it.r:''}${it&&it.id===sel?' sel':''}"><span>${l}</span><span class="${it?'r'+it.r:'hint'}">${it?esc(it.nm):'Empty'}</span></button>`}).join('');
   $('sum2').innerHTML=sumHTML();
   const worn=Object.values(eq),bag=S.bag.filter(i=>!worn.includes(i.id)).sort((a,b)=>b.r-a.r||b.il-a.il);
   $('bagn').textContent=`Bag ${bag.length}/${BAGMAX}`;
-  $('bag').innerHTML=bag.length?bag.map(i=>`<button type="button" data-i="${i.id}" class="b${i.r}${i.id===sel?' sel':''}${i.nw?' new':''}" aria-label="${esc(RAR[i.r].n+' '+i.nm)}"><img src="${prev(i.b,i.r)}" alt=""><span class="r${i.r}">${esc(GB[i.b][1])}</span></button>`).join(''):'<p class="hint">Empty. Wreck machines to find gear.</p>';
+  {const w=rarityWeights(G().luck,false),t=w.reduce((a,b)=>a+b,0);$('odds').textContent=`Drop odds at machine #${S.n}: `+RAR.map((x,i)=>`${x.n} ${(w[i]/t*100).toFixed(w[i]/t<.1?1:0)}%`).join(' · ')+'. Odds improve as you wreck more machines.'}
+  $('bag').innerHTML=bag.length?bag.map(i=>`<button type="button" data-i="${i.id}" class="b${i.r}${i.id===sel?' sel':''}${i.nw?' new':''}${i.r<RAR.length-1&&partners(i).length>=2?' mg':''}" aria-label="${esc(RAR[i.r].n+' '+i.nm)}"><img src="${prev(i.b,i.r)}" alt=""><span class="r${i.r}">${esc(GB[i.b][1])}</span></button>`).join(''):'<p class="hint">Empty. Wreck machines to find gear.</p>';
   const it=item(sel);
   if(!it){$('gd').innerHTML='<p class="hint">Tap an item to see its stats, equip it or scrap it.</p>';return}
   const cur=item(eq[it.s]),on=cur&&cur.id===it.id;
   const keys=Object.keys(STATS).filter(k=>it.st[k]||(!on&&cur&&cur.st[k]));
   $('gd').innerHTML=`<div class="gt r${it.r}">${esc(it.nm)}</div><div class="gm">${RAR[it.r].n} · ${SLOTS.find(x=>x[0]===it.s)[1]} slot · item level ${it.il}</div>
     <ul>${keys.map(k=>{const v=it.st[k]||0,dv=on||!cur?0:v-(cur.st[k]||0);return `<li>${v?'+'+v+STATS[k].t:'<span class="hint">No '+STATS[k].t.slice(2)+'</span>'}${dv?`<em class="${dv>0?'up':'dn'}">${dv>0?'+':''}${dv} vs worn</em>`:''}</li>`}).join('')}</ul>
-    <div class="row"><button class="btn" type="button" id="geq">${on?'Take off':cur?'Swap in':'Equip'}</button>${on?'':`<button class="btn alt" type="button" id="gscrap">Scrap for ${fmt(scrapVal(it))}</button>`}</div>`;
+    <div class="row"><button class="btn" type="button" id="geq">${on?'Take off':cur?'Swap in':'Equip'}</button>${on?'':`<button class="btn alt" type="button" id="gscrap">Scrap for ${fmt(scrapVal(it))}</button>`}</div>
+    ${it.r<RAR.length-1?(()=>{const n=partners(it).length,ok=n>=2,sl=SLOTS.find(x=>x[0]===it.s)[1];return `<div class="row"><button class="btn yel" type="button" id="gmerge"${ok?'':' disabled'}>Combine 3 into ${RAR[it.r+1].n}</button></div><p class="hint">${ok?`Uses this and 2 other ${RAR[it.r].n} ${sl} items from your bag (the lowest level ones). The new item keeps this look and the highest item level.`:`You need 2 more ${RAR[it.r].n} ${sl} items in your bag. You have ${n}.`}</p>`})():'<p class="hint">Legendary is the top tier.</p>'}`;
 }
 function troUI(){
   const got=ACH.filter(a=>S.ach[a[0]]).length;
@@ -811,6 +826,8 @@ const ACH=[
   ['legend','Legendary','Find a legendary item',()=>S.st.best>=4?1:0,1],
   ['kitted','Fully kitted','Fill all 7 gear slots',()=>SLOTS.filter(([s])=>S.dog.eq[s]).length,7],
   ['hoard','Hoarder','Find 50 pieces of gear',()=>S.st.loot,50],
+  ['merge1','Some assembly required','Combine 3 items into a better one',()=>S.st.merges,1],
+  ['mergeleg','Forged in the server room','Combine your way to a legendary item',()=>S.st.mergeLeg,1],
   ['thanks','Positive feedback','Shred a thank-you note. Nothing personal.',()=>S.st.thanks,1,1]
 ];
 function checkAch(){for(const [id,n,desc,fn,goal] of ACH)if(!S.ach[id]&&fn()>=goal){S.ach[id]=Date.now();S.pts+=50;S.total+=50;sfx.trophy();toast('Trophy: '+n,desc+' · +50 points')}}
@@ -824,6 +841,32 @@ function giveLoot(r,where){
   sfx.loot(r);
   if(free>=BAGMAX){const v=scrapVal(it);S.pts+=v;S.total+=v;toast(`Bag full: scrapped it`,`${it.nm} · +${fmt(v)} points`,RAR[r].p.m);return}
   S.bag.push(it);toast(`${RAR[r].n} loot!`,it.nm,RAR[r].p.m);
+}
+
+/* ================= combine ================= */
+// three items of the same rarity and slot make one item of the next rarity
+const worn=()=>Object.values(S.dog.eq);
+const partners=it=>S.bag.filter(i=>i.id!==it.id&&i.s===it.s&&i.r===it.r&&!worn().includes(i.id)).sort((a,b)=>a.il-b.il);
+function combine(it,quiet){
+  if(!it||it.r>=RAR.length-1)return null;
+  const ps=partners(it).slice(0,2);if(ps.length<2)return null;
+  const set=[it,...ps],wasOn=set.some(i=>S.dog.eq[i.s]===i.id);
+  const nu=makeItem(it.b,it.r+1,Math.max(...set.map(i=>i.il)));nu.nw=0;
+  S.bag=S.bag.filter(i=>!set.includes(i));S.bag.push(nu);
+  if(wasOn){S.dog.eq[nu.s]=nu.id;look=eqLook()}
+  S.st.merges++;S.st.best=Math.max(S.st.best,nu.r);if(nu.r===RAR.length-1)S.st.mergeLeg++;
+  if(!quiet){sfx.loot(nu.r);toast(`Combined into ${RAR[nu.r].n}!`,nu.nm,RAR[nu.r].p.m)}
+  return nu;
+}
+function combineAll(){
+  let made=[];
+  for(let r=0;r<RAR.length-1;r++){
+    let again=true;
+    while(again){again=false;
+      for(const it of S.bag.filter(i=>i.r===r&&!worn().includes(i.id)).sort((a,b)=>b.il-a.il)){const nu=combine(it,true);if(nu){made.push(nu);again=true;break}}
+    }
+  }
+  return made;
 }
 
 /* ================= game ================= */
@@ -842,7 +885,7 @@ function impact(kick){
   const cc=Math.min(.75,.05+(d.happy>60&&fed?.1:0)+(t.crit||0)+g.crit/100),crit=Math.random()<cc;
   let dmg=t.dmg*(kick?1.2:1)*(fed?dogBonus():1)*(1+g.dmg/100)*(1+Math.min(combo,20)*.05*(1+g.combo/100))*(crit?2*(1+g.critx/100):1);
   dmg=Math.max(1,Math.round(dmg));
-  const gain=Math.floor(1+g.pts/100+Math.random());
+  const gain=Math.floor(hitPts()*(1+g.pts/100)+Math.random());
   S.hp=Math.max(0,S.hp-dmg);S.pts+=gain;S.total+=gain;
   const st=S.st;st.hits++;st.combo=Math.max(st.combo,combo);if(crit)st.crits++;if(t.id==='chicken'&&!kick)st.chicken++;
   if(kick)sfx.kick();else{sfx.hit(t.f);if(t.id==='chicken')sfx.squeak()}
@@ -945,10 +988,12 @@ $('bag').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pi
 $('gd').addEventListener('click',e=>{
   const b=e.target.closest('button'),it=item(sel);if(!b||!it)return;
   if(b.id==='geq'){if(S.dog.eq[it.s]===it.id)delete S.dog.eq[it.s];else{S.dog.eq[it.s]=it.id;exciteUntil=performance.now()+900;say(pick(['Looking sharp!','For me?!','Stylish AND powerful.']))}look=eqLook()}
+  if(b.id==='gmerge'){const nu=combine(it);if(nu)sel=nu.id}
   if(b.id==='gscrap'){const v=scrapVal(it);S.bag=S.bag.filter(i=>i.id!==it.id);S.pts+=v;S.total+=v;sel=null;sfx.buy()}
   checkAch();ui();save();
 });
 $('crate').addEventListener('click',()=>{const c=crateCost();if(S.pts<c)return;S.pts-=c;giveLoot(rollRarity(G().luck,false));checkAch();ui();save()});
+$('mergeall').addEventListener('click',()=>{const m=combineAll();if(!m.length){toast('Nothing to combine','You need 3 unequipped items of the same rarity and slot');return}const top=m.reduce((a,b)=>b.r>a.r?b:a);sfx.loot(top.r);toast(`Combined ${m.length} item${m.length>1?'s':''}`,`Best: ${top.nm} (${RAR[top.r].n})`,RAR[top.r].p.m);sel=null;checkAch();ui();save()});
 $('scrapc').addEventListener('click',()=>{const worn=Object.values(S.dog.eq),junk=S.bag.filter(i=>i.r===0&&!worn.includes(i.id));if(!junk.length){toast('Nothing to scrap','No unequipped common items');return}const v=junk.reduce((a,i)=>a+scrapVal(i),0);S.bag=S.bag.filter(i=>!junk.includes(i));S.pts+=v;S.total+=v;if(junk.some(i=>i.id===sel))sel=null;sfx.buy();toast(`Scrapped ${junk.length} common item${junk.length>1?'s':''}`,`+${fmt(v)} points`);ui();save()});
 
 const TABS=['dog','gear','tro'];
@@ -979,14 +1024,26 @@ $('loadsave').addEventListener('click',()=>{
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('install').hidden=true});
+$('ver').textContent=GAME_VER;
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  navigator.serviceWorker.register('./sw.js').then(reg=>{
-    const offer=w=>{$('update').hidden=false;$('update').onclick=()=>{writeSave();w.postMessage('skip')}};
+  let reg=null;
+  const offer=w=>{$('update').hidden=false;$('updmsg').textContent='An update is ready. Use the Update ready button at the top.';$('update').onclick=()=>{writeSave();w.postMessage('skip')}};
+  const check=()=>reg&&reg.update().catch(()=>{});
+  navigator.serviceWorker.register('./sw.js').then(r=>{
+    reg=r;
     if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
     reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+    setInterval(check,30*60*1000);
   }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  $('chkupd').addEventListener('click',async()=>{
+    if(!reg){$('updmsg').textContent='Updates are not available here.';return}
+    $('updmsg').textContent='Checking...';
+    try{await reg.update()}catch(e){$('updmsg').textContent='Could not check. Are you offline?';return}
+    setTimeout(()=>{if(reg.waiting||reg.installing)offer(reg.waiting||reg.installing);else $('updmsg').textContent=`You have the latest version (${GAME_VER}).`},1500);
+  });
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
-}
+}else $('chkupd').hidden=true;
 addEventListener('pagehide',writeSave);
 new ResizeObserver(()=>{noteKey=''}).observe(C);
 

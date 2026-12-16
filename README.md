@@ -11,11 +11,12 @@ It's an installable PWA: it works offline after the first visit, and each person
 - **Dog gear:** 34 items in 7 slots: head, face, neck, back, paws, collar and ring. Everything you equip shows on the dog.
   - Rarities: Common, Uncommon, Rare, Epic, Legendary. Higher rarity means more and bigger stats and a different colour.
   - Stats: damage, crit chance, crit damage, points, combo, dog XP, loot luck.
-  - Gear drops from wrecked machines, or buy a supply crate. The bag holds 40 items; scrap what you don't need for points.
+  - Gear drops from wrecked machines, or buy a supply crate. Drop odds improve as you wreck more machines.
+  - Combine 3 items of the same rarity and slot into 1 of the next rarity. The bag holds 40 items; scrap what you don't need for points.
 - **"What's bugging you?":** type a complaint. It goes on the machine as a sticky note and gets shredded when the machine breaks.
 - **"I closed a ticket":** +40 points and a happy dog. Counts daily and all-time.
 - **Dog:** pet it, feed it, name it. It needs food to earn XP. Each level adds 10% damage, and a happy, fed dog lands lucky crits. Treats cost a bit more every 2 levels.
-- **Trophies:** 27 achievements, each worth 50 points. One is hidden.
+- **Trophies:** 29 achievements, each worth 50 points. One is hidden.
 
 ## Files
 
@@ -40,10 +41,10 @@ To install it, open that link in Chrome or Edge and use the **Install** button i
 Progress is stored in each player's browser for the site address, under a fixed key, so it carries over when you publish a new version.
 
 1. Change the files.
-2. Bump the cache name at the top of `sw.js` (`jam-payback-v5` → `jam-payback-v6`).
+2. Bump the cache name at the top of `sw.js` (`jam-payback-v7` → `jam-payback-v8`), and the version number players see, `GAME_VER` near the top of the script in `index.html`.
 3. Upload to GitHub.
 
-Players who have the game open see an **Update ready** button. Clicking it saves and reloads into the new version with their progress intact. Otherwise they get it the next time they open the game.
+The game checks for updates when it opens, every 30 minutes, and when a player switches back to its tab; players can also press **Check for updates** under "Save and backup". When a new version is found they see an **Update ready** button in the header. Clicking it saves and reloads into the new version with their progress intact. Otherwise they get it the next time they open the game.
 
 Older saves are upgraded automatically: outfits from the previous version become gear, and the current machine keeps its damage. Players can also copy a **backup save code** from "Save and backup" at the bottom of the page and load it on another device or browser.
 
@@ -55,10 +56,10 @@ Open `index.html` and look near the top of the script:
 
 - `TOOLS`: damage, cost and crit bonus of each tool
 - `baseHp` / `hpFor`: machine HP (40 + 3 × round^1.3, ×3 for bosses)
-- `impact()` and `wreck()`: points per hit (1) and per wreck (10 + round ÷ 4)
+- `hitPts`: points per hit (2, plus 1 every 20 machines); `wreck()`: points per wreck (10 + round ÷ 4)
 - `need`, `dogBonus`, `feedCost`: dog XP per level, damage per level, treat price
 - `GB`: gear items and their slots
-- `RAR`: rarity drop weights and stat multipliers
+- `RAR`: rarity drop weights and stat multipliers; `tierBoost`: how fast better rarities become likely
 - `STATS`: what each stat does and how big it rolls
 - `ERR`, `HURT`, `BARKS`, `PETS`: the machines' error messages and the dog's lines. Add your team's real ones.
 - `TYPES`: machine names

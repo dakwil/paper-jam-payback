@@ -1,6 +1,6 @@
 // Bump this when you change any file so players get the update.
 // Saves live in localStorage, not in this cache, so updating never touches progress.
-const CACHE = 'jam-payback-v5';
+const CACHE = 'jam-payback-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

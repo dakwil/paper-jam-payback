@@ -1,5 +1,33 @@
 # Paper Jam Payback: Patch Notes
 
+## Version 3.3: "Some Assembly Required"
+
+### Combine your gear
+
+- Put **3 items of the same rarity and slot** together to make **1 item of the next rarity**. For example, 3 Common hats make an Uncommon hat, and 3 Epic rings make a Legendary ring.
+- Select an item in the Gear tab and press **Combine 3 into…**. The new item keeps that item's look and the highest item level of the three, with fresh stats for its new rarity.
+- Items that can combine have a yellow **3×** tag in the bag.
+- **Combine all** merges everything it can in one go, from Common up. It leaves the gear your dog is wearing alone.
+- If you combine something your dog is wearing, the new item goes straight on.
+- **2 new trophies** for combining.
+
+### Better drops as you go
+
+- Rare gear gets more likely the more machines you wreck, up to machine 600. At the start, Legendary drops are 1%; by machine 120 they're about 4%, and Commons fall from 55% to 36%.
+- Boss Epic and Legendary drops improve too.
+- The Gear tab shows your current drop odds.
+
+### Points and prices
+
+- **More points:** each hit is now worth 2 points, plus 1 more every 20 machines. The line under the machine's name shows how many points a hit is worth right now.
+- **Tools cost more to match:** from 150 for the Rubber chicken up to 1,000,000 for the Golden stapler. Owning everything still takes a few hours.
+- **Cheaper treats:** treat prices now go up every 3 dog levels instead of every 2, and by less each time. A level 23 dog's treat costs 105 instead of 350.
+
+### Fixes
+
+- **Old gear:** gear found before version 3.1 is now capped at the best stats new gear can roll, so old items no longer outclass new drops.
+- **Updates:** the game now checks for updates every 30 minutes and whenever you switch back to its tab. There's also a **Check for updates** button and the game's version number under "Save and backup" at the bottom of the page.
+
 ## Version 3.1: "Budget Cuts"
 
 Players maxed out in about 10 minutes. Not anymore.
