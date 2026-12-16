@@ -137,6 +137,21 @@ h4{font:11px/1.4 var(--px);margin:6px 0 0}
 .bag .new::after{content:"New";position:absolute;left:0;top:0;margin:3px;background:var(--red);color:#fff;font:8px/1 var(--px);padding:3px}
 
 .trs{display:grid;gap:6px}
+.skh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.skh b{font:12px/1.4 var(--px)}
+.org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.br h5{margin:0 0 6px;font:10px/1.4 var(--px);text-align:center;padding:6px 2px;min-height:3.6em;display:grid;place-items:center;background:#120d19;color:#fff}
+.br.done h5{background:var(--yel);color:var(--ink)}
+.sk{display:block;width:100%;min-height:58px;margin:0 0 4px;padding:6px;border:3px solid #120d19;background:#fff;border-radius:0;text-align:left;font-size:13px;line-height:1.2;position:relative}
+.sk+.sk::before{content:"";position:absolute;left:50%;top:-8px;width:3px;height:5px;background:#120d19}
+.sk small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sk.own{background:#ffe27a}
+.sk.can{background:#fff;box-shadow:inset 0 0 0 3px var(--red)}
+.sk.lock{background:#e9e0cf;color:#8a7f6e}
+.sk.sel{outline:3px solid #3c6fd1;outline-offset:1px}
+.sk.cap{border-style:double;border-width:5px}
+.skd{margin:10px 0;padding:10px;border:3px solid #120d19;background:#fff}
+.skd b{display:block;font-size:16px}
 .tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:3px solid #120d19;background:#fff}
 .tr i{width:30px;height:30px;background:#e6d5b8;border:3px solid #120d19;display:grid;place-items:center;font:12px/1 var(--px);font-style:normal;color:var(--muted)}
 .tr.got i{background:var(--yel);color:var(--ink)}
@@ -145,7 +160,7 @@ h4{font:11px/1.4 var(--px);margin:6px 0 0}
 .tr em{font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tr:not(.got){opacity:.8}
 
-#toast{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:20;background:#120d19;border:4px solid var(--yel);color:#fff;padding:10px 14px;font:11px/1.5 var(--px);opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));translate:-50% 0;z-index:20;background:#120d19;border:4px solid var(--yel);color:#fff;padding:10px 14px;font:11px/1.5 var(--px);opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
 #toast small{display:block;font:600 14px/1.3 ui-rounded,system-ui,sans-serif;color:var(--yel)}
 footer{display:flex;flex-direction:column;gap:10px;padding:12px max(16px,3vw);color:#bfb3cf;font-size:14px;background:var(--top)}
@@ -166,6 +181,7 @@ footer p{margin:0}
   <div class="st"><b id="kills">0</b><small>wrecked</small></div>
   <div class="st"><b id="total">0</b><small>lifetime</small></div>
   <button class="ib" id="mute" type="button" aria-pressed="false">Sound on</button>
+  <button class="ib" id="chkupd" type="button">Check for updates</button>
   <button class="ib" id="update" type="button" hidden>Update ready</button>
   <button class="ib" id="install" type="button" hidden>Install</button>
 </header>
@@ -206,6 +222,7 @@ footer p{margin:0}
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="t-dog" aria-selected="true" aria-controls="p-dog">Dog</button>
       <button type="button" role="tab" id="t-gear" aria-selected="false" aria-controls="p-gear">Gear<b id="newc" hidden></b></button>
+      <button type="button" role="tab" id="t-sk" aria-selected="false" aria-controls="p-sk">Skills<b id="skc" hidden></b></button>
       <button type="button" role="tab" id="t-tro" aria-selected="false" aria-controls="p-tro">Trophies</button>
     </div>
     <div class="pane" id="p-dog" role="tabpanel">
@@ -225,7 +242,14 @@ footer p{margin:0}
       </div>
       <h4>Your bonuses</h4>
       <div class="sum" id="sum1"></div>
-      <p class="hint">A fed dog earns XP from every wreck, and each level adds 10% damage. Treats cost a little more every 3 levels. Gear adds the rest: equip it in the Gear tab.</p>
+      <p class="hint">A fed dog earns XP from every wreck, each level adds 6% damage, and every 5 levels gives a skill point. Treats cost a little more every 5 levels. Gear adds the rest: equip it in the Gear tab.</p>
+    </div>
+    <div class="pane" id="p-sk" role="tabpanel" hidden>
+      <div class="skh"><b id="skpts">0 skill points</b><button class="btn alt" id="respec" type="button">Reorg</button></div>
+      <p class="hint" id="sknext"></p>
+      <div class="org" id="org"></div>
+      <div class="skd" id="skd"></div>
+      <p class="hint">Your dog earns 1 skill point every 5 levels. Learn each path from the top down. You can finish (take the last skill of) only 2 of the 3 paths. Reorg gives back all your points; it costs more each time.</p>
     </div>
     <div class="pane" id="p-gear" role="tabpanel" hidden>
       <h4>Equipped</h4>
@@ -264,8 +288,6 @@ footer p{margin:0}
       <div class="row"><button id="loadsave" type="button">Load save code</button></div>
       <p id="bkmsg" role="status"></p>
       <p>Game version <b id="ver"></b>.</p>
-      <div class="row"><button id="chkupd" type="button">Check for updates</button></div>
-      <p id="updmsg" role="status"></p>
     </div>
   </details>
 </footer>
@@ -275,7 +297,7 @@ footer p{margin:0}
 {
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const GAME_VER='3.3',KEY='jam-payback-v1',SAVE_VER=5,BAGMAX=40;
+const GAME_VER='3.4',KEY='jam-payback-v1',SAVE_VER=5,BAGMAX=40;
 const GW=160,GH=96,GY=80,OL='#1d1626';
 const rep=(n,s)=>Array(n).fill(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -374,18 +396,18 @@ function rollRarity(luck,boss){
   const w=rarityWeights(luck,boss);
   let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){t-=w[i];if(t<=0)return i}return 0;
 }
-const scrapVal=it=>Math.round((4+Math.min(it.il,500)*.1)*RAR[it.r].val);
+const scrapVal=it=>Math.round((4+Math.min(it.il,500)*.1)*RAR[it.r].val*(S.sk&&has('a',2)?2:1));
 
 /* ================= state ================= */
 const fresh=()=>({v:SAVE_VER,pts:0,total:0,kills:0,n:1,type:'printer',hp:40,max:40,w:'fist',own:['fist'],mute:false,last:Date.now(),rage:'',tday:today(),tcount:0,bag:[],
-  st:{hits:0,crits:0,combo:0,chicken:0,rages:0,thanks:0,merges:0,mergeLeg:0,tix:0,pets:0,feeds:0,boss:0,types:[],loot:0,best:-1},ach:{},
-  dog:{name:'Biscuit',lvl:1,xp:0,full:70,happy:70,eq:{}}});
+  st:{hits:0,crits:0,combo:0,chicken:0,rages:0,thanks:0,merges:0,mergeLeg:0,learned:0,tix:0,pets:0,feeds:0,boss:0,types:[],loot:0,best:-1},ach:{},
+  dog:{name:'Biscuit',lvl:1,xp:0,full:70,happy:70,eq:{}},sk:{h:0,d:0,a:0},respecs:0});
 let S=fresh();
 function load(d){
   if(!d||typeof d!=='object'||!d.dog)return false;
   d=JSON.parse(JSON.stringify(d));
   const f=fresh();
-  const n={...f,...d,st:{...f.st,...(d.st||{})},ach:{...(d.ach||{})},dog:{...f.dog,...d.dog,eq:{...(d.dog.eq||{})}},bag:Array.isArray(d.bag)?d.bag.filter(i=>i&&GB[i.b]):[]};
+  const n={...f,...d,st:{...f.st,...(d.st||{})},ach:{...(d.ach||{})},dog:{...f.dog,...d.dog,eq:{...(d.dog.eq||{})}},sk:{...f.sk,...(d.sk||{})},bag:Array.isArray(d.bag)?d.bag.filter(i=>i&&GB[i.b]):[]};
   // first version: accessories came with dog level
   if(!d.bag&&!d.dog.wardrobe){const L=n.dog.lvl,w=[];if(L>=2)w.push('bandana');if(L>=4)w.push('shades');if(L>=6)w.push('hardhat');if(L>=9)w.push('crown');
     d.dog.wardrobe=w;d.dog.wear={neck:L>=2?'bandana':null,face:L>=4?'shades':null,head:L>=9?'crown':L>=6?'hardhat':null}}
@@ -416,16 +438,49 @@ function writeSave(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringi
 function save(){clearTimeout(saveT);saveT=setTimeout(writeSave,250)}
 try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}
 
+/* ================= skills ================= */
+const BR=[
+  {id:'h',n:'Hardware Tech',sk:[
+    ['Percussive Maintenance','+10% damage'],
+    ['Two-Handed Grip','Kicks do double damage instead of +20%'],
+    ['Weak Spot','+25% crit damage'],
+    ['Overclock','Every 10th hit in a combo is a guaranteed crit'],
+    ['Out of Warranty','+50% damage to machines under 25% health'],
+    ['Hardware Refresh','Your first hit on each machine also deals 10% of its max health']]},
+  {id:'d',n:'Help Desk',sk:[
+    ['Treat Budget','Treats cost 25% less'],
+    ['Good Boy','Your dog gets hungry half as fast'],
+    ['Fetch','25% chance after a wreck: your dog fetches the wreck bonus again'],
+    ['Emotional Support','Petting gives +20% damage for 10 seconds'],
+    ['Guard Dog','A fed dog attacks the machine on its own every 3 seconds'],
+    ['Chief Barking Officer','Dog level damage bonus is 50% stronger']]},
+  {id:'a',n:'Asset Management',sk:[
+    ['Dumpster Diving','+25% gear drop chance'],
+    ['Bulk Order','Supply crates cost 30% less'],
+    ['Recycling Program','Scrapping gives double points'],
+    ['Upgrade Path','15% chance combining skips a tier'],
+    ['Overtime','+1 point per hit'],
+    ['Surplus Auction','Bosses drop 3 items instead of 2']]}
+];
+const has=(b,i)=>(S.sk[b]||0)>i;  // has skill #i (0-based) of branch b
+const d0=()=>S.dog;
+const skEarned=()=>Math.floor(S.dog.lvl/5);
+const skSpent=()=>BR.reduce((a,b)=>a+(S.sk[b.id]||0),0);
+const skFree=()=>Math.max(0,skEarned()-skSpent());
+const skDone=()=>BR.filter(b=>(S.sk[b.id]||0)>=b.sk.length).length;
+const respecCost=()=>S.respecs?200*S.respecs:100;
+let pupUntil=0;
 const tool=()=>TOOLS.find(t=>t.id===S.w)||TOOLS[0];
-const need=l=>100+50*l+5*l*l;
+const need=l=>50+20*l+l*l;
 const item=id=>id?S.bag.find(i=>i.id===id):null;
 function G(){const g={dmg:0,crit:0,critx:0,pts:0,combo:0,xp:0,luck:0};for(const [s] of SLOTS){const it=item(S.dog.eq[s]);if(it)for(const k in it.st)if(k in g)g[k]+=it.st[k]}return g}
-const dogBonus=()=>1+.1*(S.dog.lvl-1);
-const feedCost=()=>Math.round(30*1.2**Math.floor((S.dog.lvl-1)/3)/5)*5;
-const hitPts=()=>2+Math.floor((S.n-1)/20);
+const dogBonus=()=>1+.06*(S.dog.lvl-1)*(has('d',5)?1.5:1);
+const feedCost=()=>Math.round(30*1.2**Math.floor((S.dog.lvl-1)/5)*(has('d',0)?.75:1)/5)*5;
+const hitPts=()=>2+Math.floor((S.n-1)/20)+(has('a',4)?1:0);
+const skMult=()=>(has('h',0)?1.1:1)*(has('h',4)&&S.hp<S.max*.25?1.5:1)*(has('d',3)&&performance.now()<pupUntil?1.2:1);
 const mname=()=>{const T=TYPES[S.type],round=Math.floor((S.n-1)/(S.type==='boss'?10:5));return T.names[round%T.names.length]};
 function setup(){S.type=typeFor(S.n);S.max=hpFor(S.n);S.hp=S.max}
-const crateCost=()=>Math.round((100+(10+.25*S.n)*15)/10)*10;
+const crateCost=()=>Math.round((100+(10+.25*S.n)*15)*(has('a',1)?.7:1)/10)*10;
 
 /* ================= sound ================= */
 let ac=null;
@@ -746,7 +801,7 @@ function nextToast(){const q=toasts.shift();if(!q){toasting=false;return}toastin
 function popup(x,y,txt,crit){const k=C.clientWidth/GW,e=document.createElement('div');e.className='num'+(crit?' crit':'');e.textContent=txt;e.style.left=x*k+'px';e.style.top=y*k+'px';$('fxl').append(e);
   if(still){setTimeout(()=>e.remove(),600);return}const a=e.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-40px)',opacity:0}],{duration:800,easing:'ease-out'});a.onfinish=()=>e.remove()}
 const statLines=st=>Object.keys(STATS).filter(k=>st[k]).map(k=>`+${st[k]}${STATS[k].t}`);
-function sumHTML(){const L=[`+${Math.round((dogBonus()-1)*100)}% damage from dog level`,...statLines(G())];return L.map(s=>`<span>${esc(s)}</span>`).join('')}
+function sumHTML(){const L=[`+${Math.round((dogBonus()-1)*100)}% damage from dog level`,...statLines(G())];if(has('d',3)&&performance.now()<pupUntil)L.push('+20% damage from pets');return L.map(s=>`<span>${esc(s)}</span>`).join('')}
 
 function ui(){
   $('pts').textContent=fmt(S.pts);$('kills').textContent=fmt(S.kills);$('total').textContent=fmt(S.total);
@@ -772,6 +827,8 @@ function ui(){
   if(tab==='dog')$('sum1').innerHTML=sumHTML();
   if(tab==='gear')gearUI();
   if(tab==='tro')troUI();
+  if(tab==='sk')skUI();
+  {const f=skFree();$('skc').hidden=!f;$('skc').textContent=f}
 }
 let sel=null,gearKey='';
 function gearUI(){
@@ -828,6 +885,8 @@ const ACH=[
   ['hoard','Hoarder','Find 50 pieces of gear',()=>S.st.loot,50],
   ['merge1','Some assembly required','Combine 3 items into a better one',()=>S.st.merges,1],
   ['mergeleg','Forged in the server room','Combine your way to a legendary item',()=>S.st.mergeLeg,1],
+  ['skill1','First promotion','Learn a skill',()=>S.st.learned,1],
+  ['branch','Middle management','Finish a skill path',()=>skDone(),1],
   ['thanks','Positive feedback','Shred a thank-you note. Nothing personal.',()=>S.st.thanks,1,1]
 ];
 function checkAch(){for(const [id,n,desc,fn,goal] of ACH)if(!S.ach[id]&&fn()>=goal){S.ach[id]=Date.now();S.pts+=50;S.total+=50;sfx.trophy();toast('Trophy: '+n,desc+' · +50 points')}}
@@ -851,7 +910,8 @@ function combine(it,quiet){
   if(!it||it.r>=RAR.length-1)return null;
   const ps=partners(it).slice(0,2);if(ps.length<2)return null;
   const set=[it,...ps],wasOn=set.some(i=>S.dog.eq[i.s]===i.id);
-  const nu=makeItem(it.b,it.r+1,Math.max(...set.map(i=>i.il)));nu.nw=0;
+  const up=it.r+2<RAR.length&&has('a',3)&&Math.random()<.15?2:1;
+  const nu=makeItem(it.b,it.r+up,Math.max(...set.map(i=>i.il)));nu.nw=0;
   S.bag=S.bag.filter(i=>!set.includes(i));S.bag.push(nu);
   if(wasOn){S.dog.eq[nu.s]=nu.id;look=eqLook()}
   S.st.merges++;S.st.best=Math.max(S.st.best,nu.r);if(nu.r===RAR.length-1)S.st.mergeLeg++;
@@ -882,8 +942,10 @@ function impact(kick){
   if(busy||gone)return;
   const now=performance.now();combo=now-lastHit<800?combo+1:1;lastHit=now;
   const t=tool(),d=S.dog,fed=d.full>=20,g=G();
-  const cc=Math.min(.75,.05+(d.happy>60&&fed?.1:0)+(t.crit||0)+g.crit/100),crit=Math.random()<cc;
-  let dmg=t.dmg*(kick?1.2:1)*(fed?dogBonus():1)*(1+g.dmg/100)*(1+Math.min(combo,20)*.05*(1+g.combo/100))*(crit?2*(1+g.critx/100):1);
+  const cc=Math.min(.75,.05+(d.happy>60&&fed?.1:0)+(t.crit||0)+g.crit/100);let crit=Math.random()<cc;
+  if(has('h',3)&&combo%10===0)crit=true;
+  let dmg=t.dmg*(kick?(has('h',1)?2:1.2):1)*(fed?dogBonus():1)*(1+g.dmg/100)*(1+Math.min(combo,20)*.05*(1+g.combo/100))*(crit?2*(1+g.critx/100+(has('h',2)?.25:0)):1)*skMult();
+  if(has('h',5)&&S.hp>=S.max)dmg+=S.max*.1;
   dmg=Math.max(1,Math.round(dmg));
   const gain=Math.floor(hitPts()*(1+g.pts/100)+Math.random());
   S.hp=Math.max(0,S.hp-dmg);S.pts+=gain;S.total+=gain;
@@ -911,18 +973,20 @@ function wreck(){
   burst(b.l+b.w/2,b.t+b.h/2,['#ffd23f','#ff5a3c','#fff'],12,2);
   let bon=Math.round((10+.25*S.n)*(1+g.pts/100));if(boss)bon*=2;
   S.pts+=bon;S.total+=bon;S.kills++;
+  let fetched=0;if(has('d',2)&&d0().full>=20&&Math.random()<.25){fetched=bon;S.pts+=bon;S.total+=bon}
   const st=S.st;if(!st.types.includes(S.type))st.types.push(S.type);if(boss)st.boss++;
   const d=S.dog;let msg=`+${fmt(bon)} points`;
-  if(d.full>=20){const xp=Math.round((8+.02*S.n)*(boss?2:1)*(1+g.xp/100));d.xp+=xp;d.full=Math.max(0,d.full-8);msg+=` · ${d.name||'Dog'} +${fmt(xp)} XP`;exciteUntil=now+1400;setTimeout(()=>{sfx.bark();say(pick(BARKS))},350)}
+  if(d.full>=20){const xp=Math.round((10+.05*S.n)*(boss?2:1)*(1+g.xp/100));d.xp+=xp;d.full=Math.max(0,d.full-(has('d',1)?2:4));msg+=` · ${d.name||'Dog'} +${fmt(xp)} XP`;exciteUntil=now+1400;setTimeout(()=>{sfx.bark();say(pick(BARKS))},350)}
   else{say('Too hungry to help...');msg+=' · feed your dog for XP'}
+  if(fetched){msg+=` · fetched +${fmt(fetched)}`;setTimeout(()=>say('Fetched you some points!'),900)}
   let title=`${mname()} wrecked!`;
   if(S.rage){st.rages++;if(/thank|thx|appreciat|great job|good job|you rock|kudos/i.test(S.rage))st.thanks++;title='Complaint shredded!';msg=`"${S.rage}" is confetti now. `+msg;S.rage=''}
   if(boss)title='BOSS DEFEATED!';
   banner(title,msg);
   const at=[b.l+b.w/2,b.t+4];
   setTimeout(()=>{
-    if(boss){giveLoot(rollRarity(g.luck,true),at);giveLoot(rollRarity(g.luck,true),[at[0]+12,at[1]])}
-    else if(Math.random()<Math.min(.8,.3*(1+g.luck/100)))giveLoot(rollRarity(g.luck,false),at);
+    if(boss){giveLoot(rollRarity(g.luck,true),at);giveLoot(rollRarity(g.luck,true),[at[0]+12,at[1]]);if(has('a',5))giveLoot(rollRarity(g.luck,true),[at[0]-12,at[1]])}
+    else if(Math.random()<Math.min(.85,.3*(1+g.luck/100)*(has('a',0)?1.25:1)))giveLoot(rollRarity(g.luck,false),at);
     checkAch();ui();save();
   },500);
   levelCheck();checkAch();
@@ -932,10 +996,44 @@ function wreck(){
     ui();save();
   },1600);
 }
+let skSel=null,skKey='';
+function skState(b,i){const B=BR.find(x=>x.id===b),n=S.sk[b]||0;if(i<n)return 'own';if(i>n)return 'lock';if(i===B.sk.length-1&&skDone()>=2)return 'cap';return skFree()>0?'can':'next'}
+function skUI(){
+  const key=JSON.stringify([S.sk,skFree(),skSel,S.respecs,S.dog.lvl]);if(key===skKey)return;skKey=key;
+  const f=skFree();$('skpts').textContent=`${f} skill point${f===1?'':'s'}`;
+  const nl=(Math.floor(S.dog.lvl/5)+1)*5;$('sknext').textContent=`Next point at dog level ${nl}. ${S.dog.name||'Your dog'} is level ${S.dog.lvl}.`;
+  $('respec').textContent=`Reorg (${fmt(respecCost())})`;$('respec').disabled=!skSpent()||S.pts<respecCost();
+  $('org').innerHTML=BR.map(B=>`<div class="br${(S.sk[B.id]||0)>=B.sk.length?' done':''}"><h5>${B.n}</h5>${B.sk.map(([n],i)=>{const st=skState(B.id,i);return `<button type="button" class="sk ${st==='own'?'own':st==='can'?'can':'lock'}${i===B.sk.length-1?' cap':''}${skSel===B.id+i?' sel':''}" data-k="${B.id}${i}">${esc(n)}<small>${st==='own'?'Learned':st==='can'?'Can learn':st==='cap'?'2 paths finished':'Locked'}</small></button>`}).join('')}</div>`).join('');
+  if(!skSel){$('skd').innerHTML='<p class="hint">Tap a skill to see what it does.</p>';return}
+  const b=skSel[0],i=+skSel.slice(1),B=BR.find(x=>x.id===b),[n,desc]=B.sk[i],st=skState(b,i);
+  const why={own:'You have this skill.',lock:`Learn ${esc(B.sk[i-1]?.[0]||'')} first.`,cap:'You have already finished 2 paths. Reorg to change which ones.',next:`You need a skill point. Next one at dog level ${nl}.`,can:''}[st];
+  $('skd').innerHTML=`<b>${esc(n)}</b><span class="hint">${B.n}${i===B.sk.length-1?' · final skill':''}</span><p>${esc(desc)}.</p>${st==='can'?'<button class="btn" type="button" id="sklearn">Learn (1 point)</button>':`<p class="hint">${why}</p>`}`;
+}
+$('org').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;skSel=b.dataset.k;ui()});
+$('skd').addEventListener('click',e=>{
+  if(!e.target.closest('#sklearn')||!skSel)return;const b=skSel[0],i=+skSel.slice(1);
+  if(skState(b,i)!=='can')return;
+  S.sk[b]=i+1;S.st.learned++;sfx.lvl();toast('Skill learned',BR.find(x=>x.id===b).sk[i][0]);
+  if(b==='d'&&i===4)say('On it, boss!');checkAch();ui();save();
+});
+let reorgArm=0;
+$('respec').addEventListener('click',e=>{
+  const c=respecCost();if(!skSpent()||S.pts<c)return;
+  if(Date.now()-reorgArm>3000){reorgArm=Date.now();e.target.textContent='Tap again to reorg';setTimeout(()=>{skKey='';ui()},3000);return}
+  S.pts-=c;S.respecs++;S.sk={h:0,d:0,a:0};skSel=null;reorgArm=0;sfx.buy();toast('Reorg complete',`All skill points are back. Next reorg costs ${fmt(respecCost())}`);ui();save();
+});
+// Guard Dog: a fed dog attacks on its own every 3 seconds
+setInterval(()=>{
+  if(!has('d',4)||busy||gone||document.hidden||S.dog.full<20)return;
+  const dmg=Math.max(1,Math.round(tool().dmg*.5*dogBonus()*skMult()));
+  S.hp=Math.max(0,S.hp-dmg);const gain=hitPts();S.pts+=gain;S.total+=gain;S.st.dogHits=(S.st.dogHits||0)+1;
+  const b=bounds();popup(b.l+b.w-4,b.t+2,'WOOF +'+fmt(dmg));if(Math.random()<.3)sfx.bark();shakeAt=performance.now();shakeAmp=1;exciteUntil=performance.now()+600;
+  if(S.hp<=0)wreck();checkAch();ui();save();
+},3000);
 function levelCheck(){
-  const d=S.dog;let up=false;
-  while(d.xp>=need(d.lvl)){d.xp-=need(d.lvl);d.lvl++;up=true}
-  if(up)setTimeout(()=>{sfx.lvl();toast(`${d.name||'Your dog'} reached level ${d.lvl}!`,'+10% damage')},900);
+  const d=S.dog,was=d.lvl;
+  while(d.xp>=need(d.lvl)){d.xp-=need(d.lvl);d.lvl++}
+  if(d.lvl>was){const sp=Math.floor(d.lvl/5)-Math.floor(was/5);setTimeout(()=>{sfx.lvl();toast(`${d.name||'Your dog'} reached level ${d.lvl}!`,sp?`+${sp} skill point${sp>1?'s':''}! Spend ${sp>1?'them':'it'} in the Skills tab`:'Stronger and happier')},900)}
 }
 C.addEventListener('pointerdown',e=>{e.preventDefault();hit()});
 let lastKey=0;const keyHit=e=>{e.preventDefault();const now=performance.now();if(e.repeat&&now-lastKey<330)return;lastKey=now;hit()};
@@ -963,7 +1061,7 @@ $('tix').addEventListener('click',()=>{
 /* dog */
 let lastPetXp=0;
 function pet(){
-  const d=S.dog;d.happy=Math.min(100,d.happy+6);S.st.pets++;
+  const d=S.dog;d.happy=Math.min(100,d.happy+6);S.st.pets++;if(has('d',3))pupUntil=performance.now()+10000;
   const now=Date.now();if(now-lastPetXp>3000){d.xp+=1;lastPetXp=now;levelCheck()}
   exciteUntil=performance.now()+700;sfx.pet();say(d.full<20?'Pets are nice... but hungry.':pick(PETS),1200);
   dparts.push({x:30+Math.random()*30,y:20,life:1.2});
@@ -996,12 +1094,12 @@ $('crate').addEventListener('click',()=>{const c=crateCost();if(S.pts<c)return;S
 $('mergeall').addEventListener('click',()=>{const m=combineAll();if(!m.length){toast('Nothing to combine','You need 3 unequipped items of the same rarity and slot');return}const top=m.reduce((a,b)=>b.r>a.r?b:a);sfx.loot(top.r);toast(`Combined ${m.length} item${m.length>1?'s':''}`,`Best: ${top.nm} (${RAR[top.r].n})`,RAR[top.r].p.m);sel=null;checkAch();ui();save()});
 $('scrapc').addEventListener('click',()=>{const worn=Object.values(S.dog.eq),junk=S.bag.filter(i=>i.r===0&&!worn.includes(i.id));if(!junk.length){toast('Nothing to scrap','No unequipped common items');return}const v=junk.reduce((a,i)=>a+scrapVal(i),0);S.bag=S.bag.filter(i=>!junk.includes(i));S.pts+=v;S.total+=v;if(junk.some(i=>i.id===sel))sel=null;sfx.buy();toast(`Scrapped ${junk.length} common item${junk.length>1?'s':''}`,`+${fmt(v)} points`);ui();save()});
 
-const TABS=['dog','gear','tro'];
+const TABS=['dog','gear','sk','tro'];
 let tab='dog';try{tab=sessionStorage.getItem('jam-tab')||'dog'}catch(e){}
 function showTab(t){if(!TABS.includes(t))t='dog';tab=t;gearKey='';for(const x of TABS){$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}try{sessionStorage.setItem('jam-tab',t)}catch(e){}ui()}
 TABS.forEach(x=>$('t-'+x).addEventListener('click',()=>showTab(x)));
 
-setInterval(()=>{const d=S.dog;d.full=Math.max(0,d.full-1);d.happy=Math.max(0,d.happy-1);ui();save()},20000);
+let hungerTick=0;setInterval(()=>{const d=S.dog;if(!has('d',1)||hungerTick++%2)d.full=Math.max(0,d.full-1);d.happy=Math.max(0,d.happy-1);ui();save()},20000);
 
 /* save, backup, update */
 $('mute').addEventListener('click',()=>{S.mute=!S.mute;ui();save()});
@@ -1027,7 +1125,7 @@ $('install').addEventListener('click',async()=>{if(!deferred)return;deferred.pro
 $('ver').textContent=GAME_VER;
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   let reg=null;
-  const offer=w=>{$('update').hidden=false;$('updmsg').textContent='An update is ready. Use the Update ready button at the top.';$('update').onclick=()=>{writeSave();w.postMessage('skip')}};
+  const offer=w=>{$('update').hidden=false;$('chkupd').hidden=true;$('update').onclick=()=>{writeSave();w.postMessage('skip')}};
   const check=()=>reg&&reg.update().catch(()=>{});
   navigator.serviceWorker.register('./sw.js').then(r=>{
     reg=r;
@@ -1037,10 +1135,10 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   }).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
   $('chkupd').addEventListener('click',async()=>{
-    if(!reg){$('updmsg').textContent='Updates are not available here.';return}
-    $('updmsg').textContent='Checking...';
-    try{await reg.update()}catch(e){$('updmsg').textContent='Could not check. Are you offline?';return}
-    setTimeout(()=>{if(reg.waiting||reg.installing)offer(reg.waiting||reg.installing);else $('updmsg').textContent=`You have the latest version (${GAME_VER}).`},1500);
+    const b=$('chkupd');if(!reg){toast('Updates','Not available here');return}
+    b.textContent='Checking...';b.disabled=true;
+    try{await reg.update()}catch(e){b.textContent='Check for updates';b.disabled=false;toast('Could not check','Are you offline?');return}
+    setTimeout(()=>{b.textContent='Check for updates';b.disabled=false;if(reg.waiting||reg.installing){offer(reg.waiting||reg.installing);toast('Update found','Press Update ready at the top')}else toast('You are up to date',`Version ${GAME_VER}`)},1500);
   });
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
 }else $('chkupd').hidden=true;

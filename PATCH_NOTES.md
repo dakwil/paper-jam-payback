@@ -1,5 +1,45 @@
 # Paper Jam Payback: Patch Notes
 
+## Version 3.4: "Career Development"
+
+### Skill tree
+
+A new **Skills** tab with three career paths. Your dog earns **1 skill point every 5 levels**. Learn each path from the top down. You can finish only **2 of the 3** paths, so choose wisely.
+
+**🔨 Hardware Tech**
+1. Percussive Maintenance: +10% damage
+2. Two-Handed Grip: kicks do double damage
+3. Weak Spot: +25% crit damage
+4. Overclock: every 10th hit in a combo is a guaranteed crit
+5. Out of Warranty: +50% damage to machines under 25% health
+6. Hardware Refresh: your first hit on each machine also deals 10% of its max health
+
+**🐕 Help Desk**
+1. Treat Budget: treats cost 25% less
+2. Good Boy: your dog gets hungry half as fast
+3. Fetch: 25% chance your dog fetches the wreck bonus again
+4. Emotional Support: petting gives +20% damage for 10 seconds
+5. Guard Dog: a fed dog attacks the machine on its own every 3 seconds
+6. Chief Barking Officer: dog level damage bonus is 50% stronger
+
+**📦 Asset Management**
+1. Dumpster Diving: +25% gear drop chance
+2. Bulk Order: supply crates cost 30% less
+3. Recycling Program: scrapping gives double points
+4. Upgrade Path: 15% chance combining skips a tier
+5. Overtime: +1 point per hit
+6. Surplus Auction: bosses drop 3 items instead of 2
+
+**Reorg:** changed your mind? Reorg gives back all your skill points. It costs 100 points the first time, then 200, 400, 600 and so on.
+
+### Your dog levels up faster
+
+- Levels come much faster. Each level now adds 6% damage (was 10%), but there are far more of them.
+- Your dog gets hungry half as fast from wrecking machines.
+- Treat prices go up every 5 levels instead of every 3.
+- **2 new trophies** for skills.
+
+
 ## Version 3.3: "Some Assembly Required"
 
 ### Combine your gear
@@ -26,7 +66,8 @@
 ### Fixes
 
 - **Old gear:** gear found before version 3.1 is now capped at the best stats new gear can roll, so old items no longer outclass new drops.
-- **Updates:** the game now checks for updates every 30 minutes and whenever you switch back to its tab. There's also a **Check for updates** button and the game's version number under "Save and backup" at the bottom of the page.
+- **Updates:** the game now checks for updates every 30 minutes and whenever you switch back to its tab. There's also a **Check for updates** button at the top of the page, and the game's version number is under "Save and backup" at the bottom.
+- **Notifications** (loot, trophies, level-ups) now show at the top of the screen instead of covering your weapons.
 
 ## Version 3.1: "Budget Cuts"
 

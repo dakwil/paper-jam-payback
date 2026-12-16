@@ -16,7 +16,8 @@ It's an installable PWA: it works offline after the first visit, and each person
 - **"What's bugging you?":** type a complaint. It goes on the machine as a sticky note and gets shredded when the machine breaks.
 - **"I closed a ticket":** +40 points and a happy dog. Counts daily and all-time.
 - **Dog:** pet it, feed it, name it. It needs food to earn XP. Each level adds 10% damage, and a happy, fed dog lands lucky crits. Treats cost a bit more every 2 levels.
-- **Trophies:** 29 achievements, each worth 50 points. One is hidden.
+- **Skill tree:** 3 paths of 6 skills. The dog earns a skill point every 5 levels; only 2 paths can be finished. Reorg (respec) costs 100, then 200, 400, 600...
+- **Trophies:** 31 achievements, each worth 50 points. One is hidden.
 
 ## Files
 
@@ -41,10 +42,10 @@ To install it, open that link in Chrome or Edge and use the **Install** button i
 Progress is stored in each player's browser for the site address, under a fixed key, so it carries over when you publish a new version.
 
 1. Change the files.
-2. Bump the cache name at the top of `sw.js` (`jam-payback-v7` → `jam-payback-v8`), and the version number players see, `GAME_VER` near the top of the script in `index.html`.
+2. Bump the cache name at the top of `sw.js` (`jam-payback-v9` → `jam-payback-v10`), and the version number players see, `GAME_VER` near the top of the script in `index.html`.
 3. Upload to GitHub.
 
-The game checks for updates when it opens, every 30 minutes, and when a player switches back to its tab; players can also press **Check for updates** under "Save and backup". When a new version is found they see an **Update ready** button in the header. Clicking it saves and reloads into the new version with their progress intact. Otherwise they get it the next time they open the game.
+The game checks for updates when it opens, every 30 minutes, and when a player switches back to its tab; players can also press **Check for updates** at the top of the page. When a new version is found they see an **Update ready** button in the header. Clicking it saves and reloads into the new version with their progress intact. Otherwise they get it the next time they open the game.
 
 Older saves are upgraded automatically: outfits from the previous version become gear, and the current machine keeps its damage. Players can also copy a **backup save code** from "Save and backup" at the bottom of the page and load it on another device or browser.
 
@@ -63,4 +64,5 @@ Open `index.html` and look near the top of the script:
 - `STATS`: what each stat does and how big it rolls
 - `ERR`, `HURT`, `BARKS`, `PETS`: the machines' error messages and the dog's lines. Add your team's real ones.
 - `TYPES`: machine names
+- `BR`: the skill tree (names and descriptions); search for `has('h',` and similar to find each skill's effect
 - `ACH` (further down): trophies and their goals
